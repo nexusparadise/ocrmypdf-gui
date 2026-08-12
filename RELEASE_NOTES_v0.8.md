@@ -27,3 +27,4 @@ A modern macOS GUI application for OCRMyPDF with drag-and-drop support and batch
 
 See README.md for full documentation.
 
+

@@ -114,3 +114,4 @@ spctl -a -vv build/Release/ocrmypdf-gui.app
 - Command line signing works exactly the same as Xcode signing
 - The empty entitlements file is fine - you don't need to add sandbox
 
+
