@@ -15,7 +15,7 @@ Make scanned PDFs searchable on macOS with [OCRMyPDF](https://github.com/ocrmypd
    ```
 
 2. Download and unzip [ocrmypdf-gui-v0.9.zip](https://github.com/nexusparadise/ocrmypdf-gui/releases/download/v0.9/ocrmypdf-gui-v0.9.zip). Quit any earlier version and drag `ocrmypdf-gui.app` into Applications.
-3. Launch the app from Applications. The ZIP contains an **ad hoc signed, unnotarized** build for Apple Silicon. macOS may block the first launch. You can also [build from source](#build-from-source).
+3. Launch the app from Applications. The v0.9 ZIP contains a **Developer ID signed and Apple-notarized** app for Apple Silicon. If you downloaded the earlier ad hoc build, download the ZIP again and replace the old app. You can also [build from source](#build-from-source).
 
 ## New in v0.9
 

@@ -14,6 +14,6 @@ Download **ocrmypdf-gui-v0.9.zip** below for **Apple Silicon Macs running macOS 
 brew install ocrmypdf tesseract-lang
 ```
 
-Quit the previous version, unzip the archive and move the app to Applications. This build is ad hoc signed and unnotarized, so macOS may block the first launch. See the [README](https://github.com/nexusparadise/ocrmypdf-gui/blob/v0.9/README.md) for build instructions.
+Quit the previous version, unzip the archive and move the app to Applications. The updated ZIP is signed with Developer ID and notarized by Apple. The notarization ticket is stapled to the app. If you downloaded the original ad hoc build, download this ZIP again. See the [README](https://github.com/nexusparadise/ocrmypdf-gui/blob/main/README.md) for build instructions.
 
-SHA-256 for the ZIP is `9d3c16243278841b50df772b631da27d0fbb87cc4a914d5c699d0b47d3142960`.
+SHA-256 for the ZIP is `ef49028685523495dbbb3a1797f92e605b4bef0d52a628601ad6abb6668067e3`.
