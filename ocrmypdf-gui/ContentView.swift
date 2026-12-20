@@ -7,13 +7,12 @@
 
 import SwiftUI
 import Foundation
-import Combine
 
 struct ContentView: View {
-    
+
     @ObservedObject var ocrTask: OCRTask
     @State private var showInstallInstructions = false
-    
+
     var body: some View {
         VStack(spacing: 0) {
             // App Title Bar with Glass Effect
@@ -32,9 +31,9 @@ struct ContentView: View {
             }
             .padding()
             .background(.ultraThinMaterial)
-            
+
             Divider()
-            
+
             ScrollView {
                 VStack(spacing: 16) {
                     // Installation Instructions (if needed)
@@ -42,209 +41,106 @@ struct ContentView: View {
                         InstallationInstructionsView()
                             .transition(.move(edge: .top).combined(with: .opacity))
                     }
-                    
-                    // Process Status Indicator
-                    ProcessStatusView(
-                        statusMessage: ocrTask.statusMessage,
-                        isRunning: ocrTask.isRunning,
-                        currentFile: ocrTask.currentFileIndex,
-                        totalFiles: ocrTask.totalFiles
-                    )
-                        .padding(.horizontal, 24)
-                        .padding(.top, showInstallInstructions ? 0 : 24)
-                    
-                    // Drag and Drop Zone
+
+                    ProcessStatusView(task: ocrTask)
                     DropZoneView(ocrTask: ocrTask)
-                        .padding(.horizontal, 24)
-                    
-                    // Output Folder Selection
-                    HStack {
-                        Label("Output Folder", systemImage: "folder")
-                            .font(.subheadline)
-                            .foregroundColor(.secondary)
-                        Spacer()
-                        Text(ocrTask.getOutputFolderDisplayName())
-                            .font(.subheadline)
-                            .foregroundColor(.primary)
-                        Button("Change...") {
-                            ocrTask.selectOutputFolder()
-                        }
-                        .buttonStyle(.borderless)
-                        .controlSize(.small)
-                        .disabled(ocrTask.lockedSettings)
+                    OutputFolderView()
+                        .disabled(ocrTask.isRunning)
+                        .padding()
+                        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
+
+                    VStack(alignment: .leading, spacing: 10) {
+                        Label("OCR Settings", systemImage: "gearshape.fill").font(.headline)
+                        CompactSettingsView().disabled(ocrTask.isRunning)
                     }
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 12)
-                    .background(.ultraThinMaterial)
-                    .cornerRadius(12)
-                    .padding(.horizontal, 24)
-                    
-                    // Settings Section - Always Visible, Compact
-                    VStack(alignment: .leading, spacing: 8) {
-                        Label("OCR Settings", systemImage: "gearshape.fill")
-                            .font(.headline)
-                            .padding(.horizontal, 4)
-                        
-                        CompactSettingsView()
+                    .padding()
+                    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
+
+                    if let error = ocrTask.errorMessage {
+                        Label(error, systemImage: "exclamationmark.triangle.fill")
+                            .foregroundStyle(.red)
+                            .textSelection(.enabled)
                     }
-                    .padding(12)
-                    .background(.ultraThinMaterial)
-                    .cornerRadius(12)
-                    .padding(.horizontal, 24)
-                    
-                    // Error Message
-                    if let errorMessage = ocrTask.errorMessage {
-                        HStack(alignment: .top, spacing: 8) {
-                            Image(systemName: "exclamationmark.triangle.fill")
-                                .foregroundColor(.red)
-                                .font(.caption)
-                            Text(errorMessage)
-                                .font(.caption)
-                                .foregroundColor(.red)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                        .padding(12)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Color.red.opacity(0.1))
-                        .cornerRadius(8)
-                        .padding(.horizontal, 24)
-                    }
-                    
-                    // Output Log Section - Always Visible
+
                     VStack(alignment: .leading, spacing: 12) {
-                        Label("Output Log", systemImage: "text.bubble")
-                            .font(.headline)
-                            .padding(.horizontal, 4)
-                        
-                        SelectableText(text: ocrTask.output.isEmpty ? "No output yet..." : ocrTask.output)
-                            .frame(minHeight: 200, maxHeight: 400)
-                        
-                        // Action Buttons
-                        if !ocrTask.processedPdfs.isEmpty && !ocrTask.isRunning {
-                            HStack(spacing: 12) {
-                                Button(action: {
-                                    let pdfURL = ocrTask.processedPdfs[0]
-                                    NSWorkspace.shared.open(pdfURL)
-                                }) {
-                                    Label("Open PDF", systemImage: "doc.fill")
-                                        .frame(maxWidth: .infinity)
+                        HStack {
+                            Label("Output Log", systemImage: "text.bubble").font(.headline)
+                            Spacer()
+                            if !ocrTask.isRunning {
+                                if let latest = ocrTask.results.last {
+                                    Button("Open PDF") { NSWorkspace.shared.open(latest.pdf) }
+                                        .help(latest.pdf.path)
+                                    if let text = latest.text {
+                                        Button("Open Text") { NSWorkspace.shared.open(text) }
+                                    }
+                                    Button("Show in Finder") {
+                                        NSWorkspace.shared.activateFileViewerSelecting(
+                                            ocrTask.results.flatMap { [$0.pdf, $0.text].compactMap { $0 } }
+                                        )
+                                    }
                                 }
-                                .buttonStyle(.bordered)
-                                
-                                Button(action: {
-                                    let pdfURL = ocrTask.processedPdfs[0]
-                                    // Open Finder and select the file
-                                    NSWorkspace.shared.activateFileViewerSelecting([pdfURL])
-                                }) {
-                                    Label("Show in Finder", systemImage: "folder.fill")
-                                        .frame(maxWidth: .infinity)
+                                if !ocrTask.failed.isEmpty {
+                                    Button("Retry Failed (\(ocrTask.failed.count))") {
+                                        ocrTask.enqueue(ocrTask.failed)
+                                    }
                                 }
-                                .buttonStyle(.bordered)
                             }
                         }
+                        SelectableText(text: ocrTask.output.isEmpty ? "No output yet…" : ocrTask.output)
+                            .frame(minHeight: 200, maxHeight: 400)
                     }
-                    .padding(16)
-                    .background(.ultraThinMaterial)
-                    .cornerRadius(12)
-                    .padding(.horizontal, 24)
-                    .padding(.bottom, 24)
+                    .padding()
+                    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
                 }
+                .padding(20)
             }
         }
         .background(Color(NSColor.windowBackgroundColor))
     }
 }
 
-// Process Status View - Two Column Layout
 struct ProcessStatusView: View {
-    let statusMessage: String
-    let isRunning: Bool
-    let currentFile: Int
-    let totalFiles: Int
-    
+    @ObservedObject var task: OCRTask
+
     var body: some View {
-        HStack(spacing: 16) {
-            // Left Column: Status Icon and Message
-            HStack(spacing: 12) {
-                if isRunning {
-                    ProgressView()
-                        .scaleEffect(0.9)
-                } else {
-                    Image(systemName: "checkmark.circle.fill")
-                        .foregroundColor(.green)
-                        .font(.body)
-                }
-                
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(statusMessage)
-                        .font(.body)
-                        .foregroundColor(.primary)
-                        .fontWeight(isRunning ? .medium : .regular)
-                    
-                    if isRunning && totalFiles > 1 {
-                        ProgressView(value: Double(currentFile), total: Double(totalFiles))
-                            .progressViewStyle(.linear)
-                            .frame(height: 6)
-                            .tint(.accentColor)
+        HStack(spacing: 12) {
+            if task.isRunning {
+                ProgressView().controlSize(.small)
+                VStack(alignment: .leading) {
+                    Text(task.statusMessage).lineLimit(1).truncationMode(.middle)
+                    if task.totalFiles > 1 {
+                        ProgressView(value: Double(max(0, task.currentFileIndex - 1)), total: Double(task.totalFiles))
                     }
                 }
-            }
-            
-            Spacer()
-            
-            // Right Column: File Counter - Always show when totalFiles > 0
-            if totalFiles > 0 {
-                VStack(alignment: .trailing, spacing: 4) {
-                    Text(isRunning ? "File" : "Completed")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
-                    if isRunning {
-                        Text("\(currentFile) of \(totalFiles)")
-                            .font(.title3)
-                            .foregroundColor(.primary)
-                            .fontWeight(.semibold)
-                            .monospacedDigit()
-                    } else {
-                        Text("\(totalFiles) file\(totalFiles == 1 ? "" : "s")")
-                            .font(.title3)
-                            .foregroundColor(.green)
-                            .fontWeight(.semibold)
-                    }
+                Spacer()
+                Text("\(task.currentFileIndex) of \(task.totalFiles)").monospacedDigit()
+                if task.stopped {
+                    Text("Stopping…")
+                } else if task.currentFileIndex < task.totalFiles {
+                    Button("Stop After This File") { task.stopAfterCurrent() }
                 }
-                .padding(.horizontal, 12)
-                .padding(.vertical, 8)
-                .background(isRunning ? Color.accentColor.opacity(0.1) : Color.green.opacity(0.1))
-                .cornerRadius(8)
-            } else if isRunning {
-                // Show progress even if totalFiles is 0 (single file processing)
-                VStack(alignment: .trailing, spacing: 4) {
-                    Text("Processing")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
-                    ProgressView()
-                        .scaleEffect(0.8)
-                }
-                .padding(.horizontal, 12)
-                .padding(.vertical, 8)
+            } else {
+                let warning = task.stopped || !task.failed.isEmpty
+                Image(systemName: warning ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")
+                    .foregroundColor(warning ? .orange : .green)
+                Text(task.statusMessage)
+                Spacer()
             }
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
-        .frame(maxWidth: .infinity)
+        .padding()
         .background(.ultraThinMaterial)
         .cornerRadius(12)
-        .shadow(color: .black.opacity(0.05), radius: 2, x: 0, y: 1)
     }
 }
 
 // Selectable Text View with Live Updates
 struct SelectableText: NSViewRepresentable {
     let text: String
-    
+
     func makeNSView(context: Context) -> NSScrollView {
         let scrollView = NSScrollView()
         let textView = NSTextView()
-        
+
         textView.isEditable = false
         textView.isSelectable = true
         textView.font = NSFont.monospacedSystemFont(ofSize: NSFont.smallSystemFontSize, weight: .regular)
@@ -254,62 +150,45 @@ struct SelectableText: NSViewRepresentable {
         textView.isHorizontallyResizable = false
         textView.textContainer?.widthTracksTextView = true
         textView.textContainer?.containerSize = NSSize(width: 0, height: CGFloat.greatestFiniteMagnitude)
-        
+
         scrollView.documentView = textView
         scrollView.hasVerticalScroller = true
         scrollView.hasHorizontalScroller = false
         scrollView.autohidesScrollers = true
         scrollView.borderType = .noBorder
-        
+
         return scrollView
     }
-    
+
     func updateNSView(_ nsView: NSScrollView, context: Context) {
         guard let textView = nsView.documentView as? NSTextView else { return }
-        
-        let wasAtBottom = isScrolledToBottom(scrollView: nsView)
-        let wasEmpty = textView.string.isEmpty
-        
-        // Only update if text actually changed
-        if textView.string != text {
-            textView.string = text
-            
-            // Auto-scroll to bottom if user was already at bottom (for live updates)
-            if wasAtBottom || wasEmpty {
-                DispatchQueue.main.async {
-                    self.scrollToBottom(scrollView: nsView)
-                }
-            }
+
+        guard textView.string != text else { return }
+        // The outer SwiftUI scroll view may clip the log. Measure the inner viewport only.
+        let viewport = nsView.contentView.bounds
+        let follow = !text.hasPrefix(textView.string) || viewport.maxY >= textView.bounds.maxY - 10
+        textView.string = text
+        if follow {
+            textView.scrollToEndOfDocument(nil)
+        } else {
+            nsView.contentView.scroll(to: viewport.origin)
         }
-    }
-    
-    private func isScrolledToBottom(scrollView: NSScrollView) -> Bool {
-        guard let documentView = scrollView.documentView else { return true }
-        let visibleRect = scrollView.documentVisibleRect
-        let maxY = documentView.bounds.maxY
-        return visibleRect.maxY >= maxY - 10 // 10px threshold
-    }
-    
-    private func scrollToBottom(scrollView: NSScrollView) {
-        guard let documentView = scrollView.documentView else { return }
-        let maxY = documentView.bounds.maxY
-        let point = NSPoint(x: 0, y: maxY)
-        documentView.scroll(point)
     }
 }
 
-// Compact Settings View with 2 Columns
+// Shared by the main window and Settings
 struct CompactSettingsView: View {
     @AppStorage("outputPDFA") var outputPDFA = true
     @AppStorage("inPlace") var inPlace = false
-    @AppStorage("correctPageRotation") var correctPageRotation = true
+    @AppStorage("exportText") var exportText = false
+    @AppStorage("skipText") var skipText = false
     @AppStorage("deskew") var deskew = true
     @AppStorage("rotatePages") var rotatePages = true
     @AppStorage("forceOCR") var forceOCR = true
     @AppStorage("clean") var clean = true
     @AppStorage("compressPDF") var compressPDF = false
     @AppStorage("OCRLanguageOptions") var oOCRLanguageOptions = OCRLanguageOptions()
-    
+
     var body: some View {
         VStack(spacing: 8) {
             // 3-Column Toggle Grid for more compact layout
@@ -322,22 +201,27 @@ struct CompactSettingsView: View {
                 CompactToggle(label: "In Place", isOn: $inPlace)
                 CompactToggle(label: "Deskew", isOn: $deskew)
                 CompactToggle(label: "Rotate Pages", isOn: $rotatePages)
-                CompactToggle(label: "Force OCR", isOn: $forceOCR)
+                CompactToggle(label: "Export Text", isOn: $exportText)
+                    .help("Save recognized text as a .txt file next to the PDF. Skipped pages are marked in the text file.")
                 CompactToggle(label: "Clean", isOn: $clean)
                 CompactToggle(label: "Compress", isOn: $compressPDF)
-                CompactToggle(label: "Correct Rotation", isOn: $correctPageRotation)
             }
-            
+
+            Picker("Pages with text", selection: Binding(
+                get: { forceOCR ? "force" : (skipText ? "skip" : "stop") },
+                set: { forceOCR = $0 == "force"; skipText = $0 == "skip" }
+            )) {
+                Text("Force OCR").tag("force")
+                Text("Skip page").tag("skip")
+                Text("Stop file").tag("stop")
+            }
+            .pickerStyle(.segmented)
+
             Divider()
                 .padding(.vertical, 2)
-            
+
             // Language Selection
-            MultiSelector(
-                label: "Languages:",
-                options: OCRLanguageOptions.languages,
-                optionToString: OCRLanguageOptions.optionToLocalizedString,
-                selected: $oOCRLanguageOptions.selected
-            )
+            MultiSelector(selected: $oOCRLanguageOptions.selected)
         }
     }
 }
@@ -346,10 +230,11 @@ struct CompactSettingsView: View {
 struct CompactToggle: View {
     let label: String
     @Binding var isOn: Bool
-    
+
     var body: some View {
         HStack(spacing: 6) {
-            Toggle("", isOn: $isOn)
+            Toggle(label, isOn: $isOn)
+                .labelsHidden()
                 .toggleStyle(.switch)
                 .controlSize(.mini)
             Text(label)
@@ -367,7 +252,7 @@ struct CompactToggle: View {
 struct InstallationInstructionsView: View {
     @State private var copiedOcrmypdf = false
     @State private var copiedTesseract = false
-    
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
@@ -377,11 +262,11 @@ struct InstallationInstructionsView: View {
                     .font(.headline)
                 Spacer()
             }
-            
+
             Text("To use this app, you need to install ocrmypdf and tesseract-lang via Homebrew:")
                 .font(.subheadline)
                 .foregroundColor(.secondary)
-            
+
             VStack(spacing: 8) {
                 HStack {
                     Text("brew install ocrmypdf")
@@ -407,7 +292,7 @@ struct InstallationInstructionsView: View {
                     }
                     .buttonStyle(.borderless)
                 }
-                
+
                 HStack {
                     Text("brew install tesseract-lang")
                         .font(.system(.body, design: .monospaced))
@@ -433,7 +318,7 @@ struct InstallationInstructionsView: View {
                     .buttonStyle(.borderless)
                 }
             }
-            
+
             Text("After installation, restart this app and try processing a PDF.")
                 .font(.caption)
                 .foregroundColor(.secondary)
@@ -447,7 +332,7 @@ struct InstallationInstructionsView: View {
 
 struct ContentView_Previews: PreviewProvider {
     @StateObject static var ocrTask = OCRTask()
-    
+
     static var previews: some View {
         ContentView(ocrTask: ocrTask)
     }

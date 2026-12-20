@@ -12,11 +12,8 @@
 		A5AD95C02949E7670066D90A /* ocrmypdf-gui.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5AD95BF2949E7670066D90A /* ocrmypdf-gui.swift */; };
 		A5AD95C22949E7670066D90A /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5AD95C12949E7670066D90A /* ContentView.swift */; };
 		A5AD95C82949E7680066D90A /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A5AD95C72949E7680066D90A /* Preview Assets.xcassets */; };
-		A5C0657129659C090066ACE5 /* Collections in Frameworks */ = {isa = PBXBuildFile; productRef = A5C0657029659C090066ACE5 /* Collections */; };
-		A5C0657529659C090066ACE5 /* OrderedCollections in Frameworks */ = {isa = PBXBuildFile; productRef = A5C0657429659C090066ACE5 /* OrderedCollections */; };
 		A5C5B239294E07C6005F0FD7 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A5C5B238294E07C6005F0FD7 /* Assets.xcassets */; };
 		A5C5B23E294FB622005F0FD7 /* Shell.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5C5B23D294FB622005F0FD7 /* Shell.swift */; };
-		A5C5B24E29545DC4005F0FD7 /* MultiSelectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5C5B24D29545DC4005F0FD7 /* MultiSelectionView.swift */; };
 		A5C5B25029545E1F005F0FD7 /* MultiSelector.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5C5B24F29545E1F005F0FD7 /* MultiSelector.swift */; };
 		A5C5B2522954667C005F0FD7 /* OCRLanguageOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5C5B2512954667C005F0FD7 /* OCRLanguageOptions.swift */; };
 		A5DROPDROP2961A0BC00248F77 /* DropZoneView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5DROPDROP2961A0BC00248F79 /* DropZoneView.swift */; };
@@ -45,7 +42,6 @@
 		A5C5B237294C8F11005F0FD7 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		A5C5B238294E07C6005F0FD7 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		A5C5B23D294FB622005F0FD7 /* Shell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shell.swift; sourceTree = "<group>"; };
-		A5C5B24D29545DC4005F0FD7 /* MultiSelectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MultiSelectionView.swift; sourceTree = "<group>"; };
 		A5C5B24F29545E1F005F0FD7 /* MultiSelector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MultiSelector.swift; sourceTree = "<group>"; };
 		A5C5B2512954667C005F0FD7 /* OCRLanguageOptions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OCRLanguageOptions.swift; sourceTree = "<group>"; };
 		A5DROPDROP2961A0BC00248F79 /* DropZoneView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DropZoneView.swift; sourceTree = "<group>"; };
@@ -61,8 +57,6 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				A5C0657129659C090066ACE5 /* Collections in Frameworks */,
-				A5C0657529659C090066ACE5 /* OrderedCollections in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -105,7 +99,6 @@
 				A517063529645B3C004FF552 /* SettingsView.swift */,
 				A5DROPDROP2961A0BC00248F79 /* DropZoneView.swift */,
 				A5C5B24F29545E1F005F0FD7 /* MultiSelector.swift */,
-				A5C5B24D29545DC4005F0FD7 /* MultiSelectionView.swift */,
 				A5AAB30329622BBE00248F77 /* OCRTask.swift */,
 				A5C5B2512954667C005F0FD7 /* OCRLanguageOptions.swift */,
 				A5C5B23D294FB622005F0FD7 /* Shell.swift */,
@@ -142,10 +135,6 @@
 			dependencies = (
 			);
 			name = "ocrmypdf-gui";
-			packageProductDependencies = (
-				A5C0657029659C090066ACE5 /* Collections */,
-				A5C0657429659C090066ACE5 /* OrderedCollections */,
-			);
 			productName = "ocrmypdf-gui";
 			productReference = BF2BB7E42F00306A00C4D231 /* ocrmypdf-gui.app */;
 			productType = "com.apple.product-type.application";
@@ -173,9 +162,6 @@
 				en,
 			);
 			mainGroup = A5AD95B32949E7670066D90A;
-			packageReferences = (
-				A5C0656F29659C090066ACE5 /* XCRemoteSwiftPackageReference "swift-collections" */,
-			);
 			productRefGroup = A5AD95BD2949E7670066D90A /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -207,7 +193,6 @@
 				A517063629645B3C004FF552 /* SettingsView.swift in Sources */,
 				A5DROPDROP2961A0BC00248F77 /* DropZoneView.swift in Sources */,
 				A5C5B25029545E1F005F0FD7 /* MultiSelector.swift in Sources */,
-				A5C5B24E29545DC4005F0FD7 /* MultiSelectionView.swift in Sources */,
 				A5AAB30429622BBE00248F77 /* OCRTask.swift in Sources */,
 				A5C5B2522954667C005F0FD7 /* OCRLanguageOptions.swift in Sources */,
 				A5C5B23E294FB622005F0FD7 /* Shell.swift in Sources */,
@@ -345,7 +330,7 @@
 				CODE_SIGN_ENTITLEMENTS = "ocrmypdf-gui/ocrmypdf-gui.entitlements";
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_ASSET_PATHS = "\"ocrmypdf-gui/Preview Content\"";
 				DEVELOPMENT_TEAM = H33UU5BCTZ;
@@ -358,7 +343,7 @@
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 13.5;
-				MARKETING_VERSION = 0.8;
+				MARKETING_VERSION = 0.9;
 				PRODUCT_BUNDLE_IDENTIFIER = "de.ralf-eisenreich.ocrmypdf-gui";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = auto;
@@ -379,7 +364,7 @@
 				CODE_SIGN_ENTITLEMENTS = "ocrmypdf-gui/ocrmypdf-gui.entitlements";
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_ASSET_PATHS = "\"ocrmypdf-gui/Preview Content\"";
 				DEVELOPMENT_TEAM = H33UU5BCTZ;
@@ -392,7 +377,7 @@
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 13.5;
-				MARKETING_VERSION = 0.8;
+				MARKETING_VERSION = 0.9;
 				PRODUCT_BUNDLE_IDENTIFIER = "de.ralf-eisenreich.ocrmypdf-gui";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = auto;
@@ -427,29 +412,6 @@
 		};
 /* End XCConfigurationList section */
 
-/* Begin XCRemoteSwiftPackageReference section */
-		A5C0656F29659C090066ACE5 /* XCRemoteSwiftPackageReference "swift-collections" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/apple/swift-collections.git";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 1.0.0;
-			};
-		};
-/* End XCRemoteSwiftPackageReference section */
-
-/* Begin XCSwiftPackageProductDependency section */
-		A5C0657029659C090066ACE5 /* Collections */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = A5C0656F29659C090066ACE5 /* XCRemoteSwiftPackageReference "swift-collections" */;
-			productName = Collections;
-		};
-		A5C0657429659C090066ACE5 /* OrderedCollections */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = A5C0656F29659C090066ACE5 /* XCRemoteSwiftPackageReference "swift-collections" */;
-			productName = OrderedCollections;
-		};
-/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = A5AD95B42949E7670066D90A /* Project object */;
 }

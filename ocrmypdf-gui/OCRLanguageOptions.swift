@@ -16,27 +16,14 @@ struct OCRLanguageOptions: RawRepresentable {
         "eng": "English",
         "fra": "French",
         "deu": "German",
+        "ita": "Italian",
+        "spa": "Spanish",
         "pol": "Polish",
         "por": "Portuguese",
     ]
     
-    static let defaultLanguage = "eng"
-    
     var selected = ["eng", "deu"]
-    
-    func joinSelectedLanguagesForCommandArgs() -> String {
-        let joined = selected.joined(separator: "+")
-        return joined
-    }
-    
-    func isNotEmpty() -> Bool {
-        return !selected.isEmpty
-    }
-    
-    static func optionToLocalizedString(key: String) -> String {
-        return languages[key] ?? OCRLanguageOptions.defaultLanguage
-    }
-    
+
     public init?(rawValue: String) {
         guard let data = rawValue.data(using: .utf8),
               let result = try? JSONDecoder().decode([String].self, from: data)
@@ -44,7 +31,7 @@ struct OCRLanguageOptions: RawRepresentable {
             selected = ["eng"]
             return
         }
-        selected = result
+        selected = result.filter { Self.languages[$0] != nil }
         
     }
     

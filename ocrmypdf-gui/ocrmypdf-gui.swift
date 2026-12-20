@@ -11,18 +11,18 @@ import AppIntents
 
 @main
 struct OCRMyPDFGUIApp: App {
-    @StateObject private var ocrTask = OCRTask(activateTestMode:false)
+    @StateObject private var ocrTask = OCRTask()
     
     var body: some Scene {
         WindowGroup {
             ContentView(ocrTask: ocrTask)
-                .frame(minWidth: 800, idealWidth: 1000, maxWidth: .infinity, minHeight: 800, idealHeight: 1100, maxHeight: .infinity)
-                .onOpenURL(perform: {dropedPdf in ocrTask.runOcrTask(withPdfSource: dropedPdf)})
+                .frame(minWidth: 620, idealWidth: 1000, maxWidth: .infinity, minHeight: 550, idealHeight: 1100, maxHeight: .infinity)
+                .onOpenURL { ocrTask.enqueue([$0]) }
         }
         
 #if os(macOS)
         Settings {
-            SettingsView()
+            SettingsView(ocrTask: ocrTask)
         }
 #endif
     }
@@ -40,8 +40,8 @@ struct HelpMeOCRMyPDFIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult {
         // Create OCRTask on main actor since it's @MainActor isolated
-        let task = OCRTask(activateTestMode: false)
-        await task.runOcr(pdfSourceUrl: sourcePDF)
+        let task = OCRTask()
+        try await task.process(sourcePDF, options: OCROptions())
         return .result()
     }
 }

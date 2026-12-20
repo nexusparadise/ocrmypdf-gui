@@ -23,7 +23,7 @@ struct DropZoneView: View {
                             style: StrokeStyle(lineWidth: isTargeted ? 3 : 2, dash: [10, 5])
                         )
                 )
-                .frame(height: 120)
+
             
             VStack(spacing: 12) {
                 Image(systemName: isTargeted ? "doc.badge.plus.fill" : "doc.badge.plus")
@@ -40,66 +40,18 @@ struct DropZoneView: View {
                         .foregroundColor(.secondary)
                 }
             }
-            .padding(.vertical, 8)
+            .padding(.vertical, 16)
         }
+        .frame(minHeight: 140)
         .contentShape(Rectangle())
         .onTapGesture {
             ocrTask.selectFileAndRunOcrTask()
         }
-        .onDrop(of: [UTType.pdf], isTargeted: $isTargeted) { providers in
-            guard !providers.isEmpty else { return false }
-            
-            // Process all dropped files as a batch
-            Task { @MainActor in
-                var urls: [URL] = []
-                
-                // Load all file URLs first
-                await withTaskGroup(of: URL?.self) { group in
-                    for provider in providers {
-                        group.addTask {
-                            await withCheckedContinuation { continuation in
-                                _ = provider.loadFileRepresentation(for: UTType.pdf, openInPlace: true) { url, success, error in
-                                    continuation.resume(returning: success ? url : nil)
-                                }
-                            }
-                        }
-                    }
-                    
-                    for await url in group {
-                        if let url = url {
-                            urls.append(url)
-                        }
-                    }
-                }
-                
-                // Process all files sequentially
-                if !urls.isEmpty {
-                    ocrTask.lockedSettings = true
-                    ocrTask.isRunning = true
-                    ocrTask.totalFiles = urls.count
-                    ocrTask.currentFileIndex = 0
-                    ocrTask.statusMessage = "Starting batch of \(urls.count) file(s)..."
-                    
-                    for (index, url) in urls.enumerated() {
-                        let fileNumber = index + 1
-                        ocrTask.currentFileIndex = fileNumber
-                        ocrTask.statusMessage = "Processing file \(fileNumber) of \(urls.count)..."
-                        await ocrTask.runOcr(pdfSourceUrl: url)
-                    }
-                    
-                    ocrTask.isRunning = false
-                    ocrTask.lockedSettings = false
-                    ocrTask.statusMessage = "Completed \(urls.count) file(s)"
-                    // Keep totalFiles and currentFileIndex visible for a moment
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
-                        ocrTask.currentFileIndex = 0
-                        ocrTask.totalFiles = 0
-                        ocrTask.statusMessage = "Ready"
-                    }
-                }
-            }
+        .dropDestination(for: URL.self) { urls, _ in
+            let files = urls.filter { $0.isFileURL && $0.pathExtension.lowercased() == "pdf" }
+            guard !files.isEmpty else { return false }
+            ocrTask.enqueue(files)
             return true
-        }
+        } isTargeted: { isTargeted = $0 }
     }
 }
-
